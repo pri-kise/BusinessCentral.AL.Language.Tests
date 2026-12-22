@@ -8,7 +8,7 @@
 //   field of a temporary record (directly and as a StrSubstNo argument, under GlobalLanguage 1033) and on a DateTime, and the Time
 //   strings with <Hours,2>, <Hours24>, <Hours24,2> and <Filler Character,0> on a Time, 0T and a DateTime.
 //   Date_MonthYear4_* (the last two tests): '<Month,2>/<Year4>' (text of 7 characters) on 2026-11-23, 2027-01-07, 2026-12-31 and 0D, lengths 0, 1 to 12
-//   and negative ones (runner issue 9781, corpus issue 2251). These two tests were measured on BC 28.5 only; 27.5 and 29.0 first run in CI.
+//   and negative ones (runner issue 9781, corpus issue 2251). These two tests were measured on BC 28.5; the CI jobs of BC 27.5, 28.5 and 29.0 pass for both.
 // Results: see the Expect lines of each test.
 // BC versions: 27.5, 28.5, 29.0
 
@@ -657,7 +657,8 @@ codeunit 87291 "FLN Date String Lengths 2"
         Observer.Verify();
     end;
 
-    // '<Month,2>/<Year4>' (text of 7 characters, for example 11/2026) on 2026-11-23: length 0, 1 to 12 and some negative lengths.
+    // CLAIM: Format(Date, Length, '<Month,2>/<Year4>') on 2026-11-23 (text 11/2026, 7 characters): length 0 gives the whole text, a positive length
+    //   below 7 cuts it to the first Length characters and one above 7 pads it on the left with blanks, and a negative length cuts it the same way but never pads.
     [Test]
     procedure Date_MonthYear4_Lengths()
     var
@@ -709,7 +710,8 @@ codeunit 87291 "FLN Date String Lengths 2"
         Observer.Verify();
     end;
 
-    // '<Month,2>/<Year4>' on 2027-01-07 (month below 10, text 01/2027) and 2026-12-31 (12/2026): lengths below, equal to and above 7, both signs; and on 0D.
+    // CLAIM: Format(Date, Length, '<Month,2>/<Year4>') keeps the leading zero of a month below 10 (01/2027) and follows the same cut and pad rules on 2026-12-31;
+    //   on 0D a positive length gives that many blanks, and length 0 or a negative length gives the empty text.
     [Test]
     procedure Date_MonthYear4_OtherDatesAndBlank()
     var
