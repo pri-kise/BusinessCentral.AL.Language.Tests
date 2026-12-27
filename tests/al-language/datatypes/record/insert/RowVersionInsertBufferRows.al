@@ -4682,4 +4682,122 @@ codeunit 55417 "RowVer Buffer Waiting Rows"
         KeyNotAssigned_TwoVariables_Body(Observer);
         Observer.Finish();
     end;
+
+    local procedure KeyAssigned_BeforeSend_ReadAssigned_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_v1', S.Lur());
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v2', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('max', Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_ReadAssigned_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_ReadAssigned_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_ReadAssigned_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_AfterSend_ReadAssigned_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        Observer.Observe('send_own1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_send', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('max', Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_ReadAssigned_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_ReadAssigned_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_ReadAssigned_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_ReadAssigned_Body(Observer);
+        Observer.Finish();
+    end;
 }
