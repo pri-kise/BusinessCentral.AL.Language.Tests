@@ -4210,4 +4210,420 @@ codeunit 55417 "RowVer Buffer Waiting Rows"
         Observer.Expect('g1', '1');
         S.Clean();
     end;
+
+    local procedure KeyAssigned_BeforeSend_OwnRead_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('send_own2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_send', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_OwnRead_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_OwnRead_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_OwnRead_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_BeforeSend_Get_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        G.Get(2);
+        Observer.Observe('send_g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('lur_send', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_Get_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_Get_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_Get_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_BeforeSend_FullBuffer_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        N3.Init();
+        N3.Id := 3;
+        N3.Insert();
+        Observer.Observe('lur3', S.Lur());
+        N4.Init();
+        N4.Id := 4;
+        N4.Insert();
+        Observer.Observe('lur4', S.Lur());
+        N5.Init();
+        N5.Id := 5;
+        N5.Insert();
+        Observer.Observe('lur_send', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_FullBuffer_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_FullBuffer_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_BeforeSend_FullBuffer_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_BeforeSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_AfterSend_OwnRead_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        Observer.Observe('send_own2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_send', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_OwnRead_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_OwnRead_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_OwnRead_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_OwnRead_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_AfterSend_Get_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        G.Get(2);
+        Observer.Observe('send_g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('lur_send', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_Get_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_Get_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_Get_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_Get_Body(Observer);
+        Observer.Finish();
+    end;
+
+    local procedure KeyAssigned_AfterSend_FullBuffer_Body(var Observer: Codeunit "Probe Observer")
+    var
+        N1: Record "RowVer Buffer Row";
+        N2: Record "RowVer Buffer Row";
+        N3: Record "RowVer Buffer Row";
+        N4: Record "RowVer Buffer Row";
+        N5: Record "RowVer Buffer Row";
+        G: Record "RowVer Buffer Row";
+        S: Codeunit "RowVer Buffer Steps";
+    begin
+        S.Clean();
+        S.Start();
+        N1.Init();
+        N1.Id := 1;
+        N1.Insert();
+        N2.Init();
+        N2.Id := 2;
+        N2.Insert();
+        N3.Init();
+        N3.Id := 3;
+        N3.Insert();
+        N4.Init();
+        N4.Id := 4;
+        N4.Insert();
+        Observer.Observe('lur_ins', S.Lur());
+        N5.Init();
+        N5.Id := 5;
+        N5.Insert();
+        Observer.Observe('lur_send', S.Lur());
+        N2.Info := 'x';
+        Observer.Observe('lur_info', S.Lur());
+        N1.Id := 11;
+        Observer.Observe('lur_key', S.Lur());
+        Observer.Observe('v1', S.Off(N1.SystemRowVersion));
+        Observer.Observe('v2', S.Off(N2.SystemRowVersion));
+        Observer.Observe('lur_v', S.Lur());
+        G.Get(1);
+        Observer.Observe('g1', S.Off(G.SystemRowVersion));
+        G.Get(2);
+        Observer.Observe('g2', S.Off(G.SystemRowVersion));
+        Observer.Observe('get11', Format(G.Get(11), 0, 9));
+        Observer.Observe('v1_again', S.Off(N1.SystemRowVersion));
+        Observer.Observe('lur_end', S.Lur());
+        Observer.Observe('raw', Format(Database.LastUsedRowVersion(), 0, 9) + '|' + Format(N1.SystemRowVersion, 0, 9));
+        S.Clean();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_FullBuffer_Run1()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_FullBuffer_Run2()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
+
+    [Test]
+    procedure KeyAssigned_AfterSend_FullBuffer_Run3()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        KeyAssigned_AfterSend_FullBuffer_Body(Observer);
+        Observer.Finish();
+    end;
 }
