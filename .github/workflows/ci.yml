@@ -503,7 +503,7 @@ jobs:
 
       - id: slim
         name: Plan the slim app
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
         continue-on-error: true
         run: |
           python3 .github/scripts/slim-app.py plan --selection "$RUNNER_TEMP/selection.json" --base "$(git rev-parse HEAD^1)" --github
